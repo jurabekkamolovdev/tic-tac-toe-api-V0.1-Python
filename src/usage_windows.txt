@@ -1,0 +1,64 @@
+=== Windows (PowerShell) uchun Tic-Tac-Toe Backend ishga tushirish yo'riqnomasi ===
+
+1. KODNI JOYIGA OLIB KIRISH (Loyiha root papkasi):
+   cd C:\Users\Thinkpad\Desktop\AP1_Py_T04B.ID_1421508-1-develop\src
+
+2. VIRTUAL MUHITNI YARATISH VA YOQISH:
+   python -m venv venv
+   .\venv\Scripts\Activate
+
+3. KUTUBXONALARNI O'RNATISH (Tozalangan OS bo'lmagan requirements):
+   pip install -r requirements.txt
+
+4. BACKEND SERVERNI ISHGA TUSHIRISH:
+   python app.py
+   # Server (http://127.0.0.1:5000) da portda ishlab turadi.
+
+---
+
+A. AVTOMATIK TEST DASTURI ORQALI TO'LIQ O'YNAB KO'RISH (Tavsiya qilinadi!):
+Biz barcha narsani (Registratsiya, O'yin ochish, O'ynash, Yutish, Liderbord) o'ziga qamrab olgan eng ochiq holatdagi 'test_api.py' ni yaratganmiz. Backend ishlab turganda, boshqa yangi Powershell ochib uni sinash juda onson:
+   cd C:\Users\Thinkpad\Desktop\AP1_Py_T04B.ID_1421508-1-develop\src
+   .\venv\Scripts\Activate
+   python test_api.py
+
+
+---
+
+B. QO'LDA (MANUAL POWERSHELL bilan) TO'LIQ O'YIN STSENARIYSI:
+Agar siz barcha API ni dostondek tushunib, qo'lda sinamoqchi bo'lsangiz yangi oynada quyidagi PowerShell skriptlarini birma bir ishlating. 
+
+# 1. P1 foydalanuvchi yaratish
+Invoke-RestMethod -Uri "http://127.0.0.1:5000/auth/signup" -Method Post -ContentType "application/json" -Body '{"login":"player1","password":"password1"}'
+
+# 2. P2 foydalanuvchi yaratish
+Invoke-RestMethod -Uri "http://127.0.0.1:5000/auth/signup" -Method Post -ContentType "application/json" -Body '{"login":"player2","password":"password1"}'
+
+# 3. P1 login qilib JWT olishi (Response dagi "access_token" ni yozib oling)
+$resp = Invoke-RestMethod -Uri "http://127.0.0.1:5000/auth/login" -Method Post -ContentType "application/json" -Body '{"login":"player1","password":"password1"}'
+$p1_token = $resp.access_token
+
+# 4. P2 login qilib JWT olishi 
+$resp2 = Invoke-RestMethod -Uri "http://127.0.0.1:5000/auth/login" -Method Post -ContentType "application/json" -Body '{"login":"player2","password":"password1"}'
+$p2_token = $resp2.access_token
+
+# 5. P1 (O'zining JWT tokeni bilan) yangi o'yin yaratadi
+$gameResp = Invoke-RestMethod -Uri "http://127.0.0.1:5000/games/create" -Method Post -Headers @{Authorization="Bearer $p1_token"}
+$game_id = $gameResp.game_id
+
+# 6. P2 o'sha o'yinga qo'shiladi
+Invoke-RestMethod -Uri "http://127.0.0.1:5000/games/$game_id/join" -Method Post -Headers @{Authorization="Bearer $p2_token"}
+
+# 7. P1 X yurishni amalga oshiradi (Masalan: 0, 1, 2) positionga
+Invoke-RestMethod -Uri "http://127.0.0.1:5000/games/$game_id/move" -Method Post -Headers @{Authorization="Bearer $p1_token"} -ContentType "application/json" -Body '{"position": 1}'
+
+# 8. P2 O yurishni amalga oshiradi (Masalan: 4 ga)
+Invoke-RestMethod -Uri "http://127.0.0.1:5000/games/$game_id/move" -Method Post -Headers @{Authorization="Bearer $p2_token"} -ContentType "application/json" -Body '{"position": 4}'
+
+# O'yin "Holati (Status)" PLAYER_WIN bo'lguncha tepadagi 2 ta methodni Positionni almashtirib ishlating...
+
+# 9. Leaderboard ni (Eng ko'p yutganlarni) ro'yxatini ko'rish
+Invoke-RestMethod -Uri "http://127.0.0.1:5000/users/leaderboard" -Method Get
+
+# 10. P1 O'zining tarixini ko'rishi yutgan/yutqazganligini bilishi uchun
+Invoke-RestMethod -Uri "http://127.0.0.1:5000/games/history" -Method Get -Headers @{Authorization="Bearer $p1_token"}

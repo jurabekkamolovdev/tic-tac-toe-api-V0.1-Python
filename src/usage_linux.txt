@@ -1,0 +1,61 @@
+=== Linux (Ubuntu / Kali / MacOS) uchun Tic-Tac-Toe Backend ishga tushirish yo'riqnomasi ===
+
+1. KODNI JOYIGA OLIB KIRISH (Loyiha root papkasi):
+   cd ~/Desktop/AP1_Py_T04B.ID_1421508-1-develop/src
+
+2. VIRTUAL MUHITNI YARATISH VA YOQISH:
+   python3 -m venv venv
+   source venv/bin/activate
+
+3. KUTUBXONALARNI O'RNATISH (Tozalangan cross-platform requirements):
+   pip install -r requirements.txt
+
+4. BACKEND SERVERNI ISHGA TUSHIRISH:
+   python3 app.py
+   # Server (http://127.0.0.1:5000) da portda ishlab turadi.
+
+---
+
+A. AVTOMATIK TEST DASTURI ORQALI TO'LIQ O'YNAB KO'RISH:
+Biz "Ro'yxatdan o'tish -> JWT olish -> O'yin ochish -> O'ynash -> Yakunlash -> Leaderboard" amaliyotlarining barchasini 1 soniyada avtomatik ishlashini tasdiqlash uchun maxsus 'test_api.py' yozganmiz.
+Yangi Terminal ochib, quyidagilarni ishlating (Server ishlab turgan vaqtda):
+   cd ~/Desktop/AP1_Py_T04B.ID_1421508-1-develop/src
+   source venv/bin/activate
+   python3 test_api.py
+
+
+---
+
+B. QO'LDA (MANUAL CURL bilan) TO'LIQ O'YIN STSENARIYSI:
+
+# 1. P1 foydalanuvchi yaratish
+curl -X POST http://127.0.0.1:5000/auth/signup -H "Content-Type: application/json" -d '{"login":"player1","password":"password1"}'
+
+# 2. P2 foydalanuvchi yaratish
+curl -X POST http://127.0.0.1:5000/auth/signup -H "Content-Type: application/json" -d '{"login":"player2","password":"password1"}'
+
+# 3. P1 login qilib JWT olishi (Response dagi "access_token" ni yozib oling)
+curl -X POST http://127.0.0.1:5000/auth/login -H "Content-Type: application/json" -d '{"login":"player1","password":"password1"}'
+
+# 4. P2 login qilib JWT olishi 
+curl -X POST http://127.0.0.1:5000/auth/login -H "Content-Type: application/json" -d '{"login":"player2","password":"password1"}'
+
+# 5. P1 (O'zining JWT tokeni bilan) yangi o'yin yaratadi (Response dagi "game_id" ni yozib oling)
+curl -X POST http://127.0.0.1:5000/games/create -H "Authorization: Bearer <P1_ACCESS_TOKEN>"
+
+# 6. P2 o'sha o'yinga qo'shiladi
+curl -X POST http://127.0.0.1:5000/games/<GAME_ID>/join -H "Authorization: Bearer <P2_ACCESS_TOKEN>"
+
+# 7. P1 X yurishni amalga oshiradi (Masalan: 0, 1, 2) positionga
+curl -X POST http://127.0.0.1:5000/games/<GAME_ID>/move -H "Authorization: Bearer <P1_ACCESS_TOKEN>" -H "Content-Type: application/json" -d '{"position": 1}'
+
+# 8. P2 O yurishni amalga oshiradi (Masalan: 4 ga)
+curl -X POST http://127.0.0.1:5000/games/<GAME_ID>/move -H "Authorization: Bearer <P2_ACCESS_TOKEN>" -H "Content-Type: application/json" -d '{"position": 4}'
+
+# O'yin "PLAYER_WIN" holatigacha shunday yurish almashtirib davom etaveradi...
+
+# 9. Leaderboard ni (Eng ko'p yutganlarni) ro'yxatini ko'rish
+curl -X GET http://127.0.0.1:5000/users/leaderboard
+
+# 10. P1 O'zining tarixini ko'rishi yutgan/yutqazganligini bilishi uchun
+curl -X GET http://127.0.0.1:5000/games/history -H "Authorization: Bearer <P1_ACCESS_TOKEN>"
